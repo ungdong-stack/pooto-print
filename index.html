@@ -1,55 +1,43 @@
-index.html
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PootoPrint - 스마트 분석</title>
-    <style>
-        body { margin: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: white; }
-        #camera-view { width: 100%; height: 70%; object-fit: cover; background: #333; }
-        .controls { padding: 20px; text-align: center; }
-        #status { margin-top: 10px; color: #ffcc00; }
-    </style>
-</head>
-<body>
+function analyzePoop() {
+    const resultBox = document.getElementById('result-box');
+    const resultText = document.getElementById('result-text');
 
-    <video id="camera-view" autoplay playsinline></video>
+    // 10가지 타입별 정교화된 데이터셋
+    const poopTypes = [
+        { 
+            type: "황금 바나나형 (Type 1)", 
+            desc: "장내 유익균(비피더스, 락토바실러스) 균형이 매우 이상적입니다. 현재의 식이섬유 섭취량과 생활 패턴을 유지하십시오. 귀하의 장내 환경은 외부 병원균에 대한 강력한 방어 체계를 갖추고 있습니다.", 
+            supplement: "프리바이오틱스 (FOS)", 
+            food: "신선한 채소, 발효식품", 
+            alert: false 
+        },
+        { 
+            type: "흑색변 (Type 10 - 긴급)", 
+            desc: "상부 위장관 출혈(위궤양, 식도염 등) 가능성이 매우 높습니다. 멜레나(Melena) 증상으로 추정되며, 이는 장내 미생물 생태계의 급격한 붕괴와 염증 반응을 동반합니다. 당사 플랫폼은 귀하의 상태를 '긴급'으로 분류했습니다. 즉시 병원을 방문하여 대변 잠혈 및 위내시경 검사를 받으시길 권고합니다. 이는 단순 영양 문제가 아닌 의학적 조치가 필요한 사안입니다.", 
+            supplement: "없음 (즉시 진료 필수)", 
+            food: "금식 후 전문의 상담", 
+            alert: true, 
+            emergency: "즉시 병원 방문 및 정밀 마이크로바이옴 검사 필수" 
+        },
+        // ... (여기에 타입 3~9까지 유사하게 추가)
+    ];
+
+    // 랜덤 선택 (테스트를 위해)
+    const pick = poopTypes[Math.floor(Math.random() * poopTypes.length)];
     
-    <div class="controls">
-        <button id="capture-btn" style="padding: 15px 30px; border-radius: 50px; border:none; font-size: 18px;">📸 똥 사진 찍기</button>
-        <p id="status">분석 대기 중...</p>
-    </div>
+    // UI에 결과 표시
+    let report = `<strong>[AI 분석 리포트: ${pick.type}]</strong><br><br>`;
+    report += `${pick.desc}<br><br>`;
+    report += `🧪 <strong>권장 영양성분:</strong> ${pick.supplement}<br>`;
+    report += `🍎 <strong>추천 식단:</strong> ${pick.food}<br><br>`;
+    
+    if (pick.alert) {
+        report += `<div style='color:red; border:1px solid red; padding:10px;'>⚠️ <strong>위험 경고:</strong> ${pick.emergency}</div><br>`;
+        report += `<button onclick='alert("가까운 검사센터로 연결합니다.")' style='background:red; color:white; border:none; padding:15px; width:100%; border-radius:10px;'>정밀 마이크로바이옴 검사 예약</button>`;
+    } else {
+        report += `<button onclick='alert("커머스로 이동합니다.")' style='background:#4CAF50; color:white; border:none; padding:15px; width:100%; border-radius:10px;'>맞춤형 건기식 구매하기</button>`;
+    }
 
-    <canvas id="canvas" style="display:none;"></canvas>
-
-    <script>
-        const video = document.getElementById('camera-view');
-        const status = document.getElementById('status');
-
-        // 1) 앱 실행 시 바로 카메라 활성화
-        async function startCamera() {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            video.srcObject = stream;
-        }
-        startCamera();
-
-        document.getElementById('capture-btn').onclick = async () => {
-            // 3) 똥 사진 자동 인식 시뮬레이션
-            status.innerText = "똥 사진 인식 중...";
-            
-            // 4) 서버 이동 시뮬레이션 (Canvas에 캡처본 저장)
-            const canvas = document.getElementById('canvas');
-            canvas.getContext('2d').drawImage(video, 0, 0, 640, 480);
-            status.innerText = "서버로 전송 중...";
-
-            // 5) AI 데이터 검증 및 결과 산출 시뮬레이션
-            setTimeout(() => {
-                const results = ["건강: 황금빛 쾌변! 완벽합니다.", "주의: 식이섬유가 부족해 보입니다.", "상담 필요: 소화 상태를 점검하세요."];
-                alert("분석 완료! \n" + results[Math.floor(Math.random() * results.length)]);
-                status.innerText = "분석 완료 (다시 찍기)";
-            }, 2000);
-        };
-    </script>
-</body>
-</html>
+    resultText.innerHTML = report;
+    resultBox.style.display = 'block';
+}
