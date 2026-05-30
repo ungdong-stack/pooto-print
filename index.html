@@ -1,0 +1,55 @@
+index.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PootoPrint - 스마트 분석</title>
+    <style>
+        body { margin: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: white; }
+        #camera-view { width: 100%; height: 70%; object-fit: cover; background: #333; }
+        .controls { padding: 20px; text-align: center; }
+        #status { margin-top: 10px; color: #ffcc00; }
+    </style>
+</head>
+<body>
+
+    <video id="camera-view" autoplay playsinline></video>
+    
+    <div class="controls">
+        <button id="capture-btn" style="padding: 15px 30px; border-radius: 50px; border:none; font-size: 18px;">📸 똥 사진 찍기</button>
+        <p id="status">분석 대기 중...</p>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('camera-view');
+        const status = document.getElementById('status');
+
+        // 1) 앱 실행 시 바로 카메라 활성화
+        async function startCamera() {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            video.srcObject = stream;
+        }
+        startCamera();
+
+        document.getElementById('capture-btn').onclick = async () => {
+            // 3) 똥 사진 자동 인식 시뮬레이션
+            status.innerText = "똥 사진 인식 중...";
+            
+            // 4) 서버 이동 시뮬레이션 (Canvas에 캡처본 저장)
+            const canvas = document.getElementById('canvas');
+            canvas.getContext('2d').drawImage(video, 0, 0, 640, 480);
+            status.innerText = "서버로 전송 중...";
+
+            // 5) AI 데이터 검증 및 결과 산출 시뮬레이션
+            setTimeout(() => {
+                const results = ["건강: 황금빛 쾌변! 완벽합니다.", "주의: 식이섬유가 부족해 보입니다.", "상담 필요: 소화 상태를 점검하세요."];
+                alert("분석 완료! \n" + results[Math.floor(Math.random() * results.length)]);
+                status.innerText = "분석 완료 (다시 찍기)";
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
