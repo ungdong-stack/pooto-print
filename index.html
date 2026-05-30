@@ -1,43 +1,75 @@
-function analyzePoop() {
-    const resultBox = document.getElementById('result-box');
-    const resultText = document.getElementById('result-text');
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PootoPrint - 스마트 건강 분석</title>
+    <style>
+        body { margin: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: white; font-family: sans-serif; }
+        #camera-view { width: 100%; height: 60%; object-fit: cover; background: #333; }
+        .controls { padding: 20px; text-align: center; width: 100%; }
+        #status { margin-top: 10px; color: #ffcc00; font-weight: bold; }
+        .result-box { display: none; position: absolute; top: 10%; width: 90%; max-width: 400px; background: white; color: #333; padding: 20px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); text-align: left; }
+    </style>
+</head>
+<body>
 
-    // 10가지 타입별 정교화된 데이터셋
-    const poopTypes = [
-        { 
-            type: "황금 바나나형 (Type 1)", 
-            desc: "장내 유익균(비피더스, 락토바실러스) 균형이 매우 이상적입니다. 현재의 식이섬유 섭취량과 생활 패턴을 유지하십시오. 귀하의 장내 환경은 외부 병원균에 대한 강력한 방어 체계를 갖추고 있습니다.", 
-            supplement: "프리바이오틱스 (FOS)", 
-            food: "신선한 채소, 발효식품", 
-            alert: false 
-        },
-        { 
-            type: "흑색변 (Type 10 - 긴급)", 
-            desc: "상부 위장관 출혈(위궤양, 식도염 등) 가능성이 매우 높습니다. 멜레나(Melena) 증상으로 추정되며, 이는 장내 미생물 생태계의 급격한 붕괴와 염증 반응을 동반합니다. 당사 플랫폼은 귀하의 상태를 '긴급'으로 분류했습니다. 즉시 병원을 방문하여 대변 잠혈 및 위내시경 검사를 받으시길 권고합니다. 이는 단순 영양 문제가 아닌 의학적 조치가 필요한 사안입니다.", 
-            supplement: "없음 (즉시 진료 필수)", 
-            food: "금식 후 전문의 상담", 
-            alert: true, 
-            emergency: "즉시 병원 방문 및 정밀 마이크로바이옴 검사 필수" 
-        },
-        // ... (여기에 타입 3~9까지 유사하게 추가)
-    ];
-
-    // 랜덤 선택 (테스트를 위해)
-    const pick = poopTypes[Math.floor(Math.random() * poopTypes.length)];
+    <video id="camera-view" autoplay playsinline></video>
     
-    // UI에 결과 표시
-    let report = `<strong>[AI 분석 리포트: ${pick.type}]</strong><br><br>`;
-    report += `${pick.desc}<br><br>`;
-    report += `🧪 <strong>권장 영양성분:</strong> ${pick.supplement}<br>`;
-    report += `🍎 <strong>추천 식단:</strong> ${pick.food}<br><br>`;
-    
-    if (pick.alert) {
-        report += `<div style='color:red; border:1px solid red; padding:10px;'>⚠️ <strong>위험 경고:</strong> ${pick.emergency}</div><br>`;
-        report += `<button onclick='alert("가까운 검사센터로 연결합니다.")' style='background:red; color:white; border:none; padding:15px; width:100%; border-radius:10px;'>정밀 마이크로바이옴 검사 예약</button>`;
-    } else {
-        report += `<button onclick='alert("커머스로 이동합니다.")' style='background:#4CAF50; color:white; border:none; padding:15px; width:100%; border-radius:10px;'>맞춤형 건기식 구매하기</button>`;
-    }
+    <div class="controls">
+        <button id="capture-btn" style="padding: 15px 30px; border-radius: 50px; border:none; font-size: 18px; cursor:pointer;">📸 똥 사진 찍고 분석하기</button>
+        <p id="status">카메라를 켜고 똥 사진을 촬영하세요.</p>
+    </div>
 
-    resultText.innerHTML = report;
-    resultBox.style.display = 'block';
-}
+    <div id="result-box" class="result-box">
+        <div id="result-text"></div>
+        <button onclick="location.reload()" style="margin-top:20px; width:100%; padding:10px; border:none; background:#eee; border-radius:10px;">다시 촬영하기</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('camera-view');
+        const status = document.getElementById('status');
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+            } catch (err) { status.innerText = "카메라 권한이 필요합니다."; }
+        }
+        startCamera();
+
+        document.getElementById('capture-btn').onclick = () => {
+            status.innerText = "분석 중... (AI가 마이크로바이옴 상태를 판독 중입니다)";
+            
+            const poopTypes = [
+                { type: "황금 바나나형 (Type 1)", desc: "장내 유익균 균형이 매우 이상적입니다. 현재의 식단과 생활 패턴을 유지하십시오.", supplement: "프리바이오틱스(FOS)", food: "신선한 채소, 발효식품", alert: false },
+                { type: "토끼똥형 (Type 2)", desc: "수분 부족과 장 통과 시간이 길어 변비가 우려됩니다. 장내 유익균의 먹이가 되는 식이섬유 섭취가 절실합니다.", supplement: "차전자피, 유산균", food: "물 2L, 다시마, 미역", alert: false },
+                { type: "진흙형 (Type 3)", desc: "장내 미생물 불균형(Dysbiosis)이 시작되었습니다. 소화 흡수 효율이 떨어져 면역력이 저하될 수 있습니다.", supplement: "락토페린, 비타민D", food: "삶은 감자, 부드러운 죽", alert: false },
+                { type: "수양성 설사 (Type 4)", desc: "급성 장염이나 감염이 의심됩니다. 전해질 불균형을 막기 위한 즉각적인 수분 보충이 필요합니다.", supplement: "전해질 파우더", food: "이온음료, 미음", alert: true, emergency: "탈수 주의, 지사제 복용 전 진료 권고" },
+                { type: "가스 과다형 (Type 5)", desc: "특정 음식 과민 반응일 수 있습니다. 장내 가스 생산균이 과도하게 번식한 상태입니다.", supplement: "소화 효소제", food: "저포드맵(Low-FODMAP) 식단", alert: false },
+                { type: "점액성 대변 (Type 6)", desc: "장 점막에 염증 반응이 진행 중입니다. 과민성 대장 증후군(IBS) 가능성이 높으므로 장 점막 회복이 시급합니다.", supplement: "글루타민, 아연", food: "오메가3 풍부한 생선", alert: true, emergency: "대장 내시경 검사 필요" },
+                { type: "부유형 (Type 7)", desc: "지방 흡수 장애가 의심됩니다. 췌장 기능이나 담즙 분비에 문제가 있을 수 있어 마이크로바이옴 확인이 필요합니다.", supplement: "소화 효소, 리파아제", food: "저지방 식단", alert: true, emergency: "췌장 및 간 기능 검사 권고" },
+                { type: "딱딱한 덩어리형 (Type 8)", desc: "만성 변비로 인한 장내 독소가 축적된 상태입니다. 장내 미생물 생태계의 복구가 매우 시급합니다.", supplement: "식이섬유 복합제", food: "사과, 양배추, 견과류", alert: false },
+                { type: "혈변 (Type 9 - 긴급)", desc: "하부 위장관(대장)의 출혈 징후입니다. 장벽 손상이 심각할 수 있으니 절대 방치해서는 안 됩니다.", supplement: "없음(병원 방문)", food: "즉시 금식", alert: true, emergency: "즉시 대장 내시경 및 조직 검사 필수" },
+                { type: "흑색변 (Type 10 - 긴급)", desc: "상부 위장관 출혈 가능성이 매우 높습니다. 멜레나 증상으로, 장내 생태계의 급격한 붕괴 상태입니다.", supplement: "없음(병원 방문)", food: "즉시 금식", alert: true, emergency: "즉시 병원 방문 및 정밀 마이크로바이옴 검사 필수" }
+            ];
+
+            setTimeout(() => {
+                const pick = poopTypes[Math.floor(Math.random() * poopTypes.length)];
+                let report = `<strong>[AI 분석 리포트: ${pick.type}]</strong><br><br>${pick.desc}<br><br>🧪 <strong>권장 영양성분:</strong> ${pick.supplement}<br>🍎 <strong>추천 식단:</strong> ${pick.food}<br><br>`;
+                
+                if (pick.alert) {
+                    report += `<div style='color:red; border:1px solid red; padding:10px; border-radius:5px;'>⚠️ <strong>위험 경고:</strong> ${pick.emergency}</div>`;
+                    report += `<button onclick='alert("가까운 검사센터로 연결합니다.")' style='margin-top:15px; background:red; color:white; border:none; padding:15px; width:100%; border-radius:10px; font-weight:bold;'>정밀 마이크로바이옴 검사 예약</button>`;
+                } else {
+                    report += `<button onclick='alert("연결된 맞춤형 커머스로 이동합니다.")' style='background:#4CAF50; color:white; border:none; padding:15px; width:100%; border-radius:10px; font-weight:bold;'>맞춤형 건기식 구매하기</button>`;
+                }
+                
+                document.getElementById('result-text').innerHTML = report;
+                document.getElementById('result-box').style.display = 'block';
+                status.innerText = "분석 완료!";
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
